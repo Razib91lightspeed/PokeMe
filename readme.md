@@ -17,8 +17,7 @@
 
 ## Application Logic 
 
-```mermaid
-graph TD
+```graph TD
     %% Start State
     Start([<b>START</b><br/>App Active / Monitor Activity]) --> Detect{Activity Detected?}
     
@@ -55,12 +54,12 @@ graph TD
     EmergencyCall --> End([Emergency Services Contacted])
 
     %% Styling
-    style Start fill:#f9f,stroke:#333,stroke-width:2px
-    style EmergencyCall fill:#ff4d4d,stroke:#333,stroke-width:2px,color:#fff
+    style Start fill:#2e7d32,stroke:#1b5e20,stroke-width:2px,color:#fff
+    style EmergencyCall fill:#c62828,stroke:#8e0000,stroke-width:2px,color:#fff
     style ShowAlert fill:#fff4dd,stroke:#d4a017
     style WaitState fill:#fff4dd,stroke:#d4a017
-```
 
+    ```
 ---
 
 ## 2) High-Level Architecture
