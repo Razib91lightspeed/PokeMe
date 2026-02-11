@@ -15,6 +15,52 @@
 
 &gt; **Note:** In many Nordic countries, automatic calling to 112 is legally/operationally sensitive. The architecture supports it technically, but production release should include local compliance review and, if needed, replace auto-call with "auto-call + 30s countdown" or "auto-call to 24/7 operator/partner" depending on local regulations.
 
+## Application Logic 
+
+```mermaid
+graph TD
+    %% Start State
+    Start([<b>START</b><br/>App Active / Monitor Activity]) --> Detect{Activity Detected?}
+    
+    %% Monitoring Logic
+    Detect -- Yes --> ResetTimer[Reset 8-Hour Timer]
+    ResetTimer --> Detect
+    Detect -- No --> Counting[Continue Counting]
+    
+    %% 8 Hour Milestone
+    Counting --> EightHour{8 Hours Passed?}
+    EightHour -- No --> Detect
+    EightHour -- Yes --> ShowAlert[<b>SHOW ALERT</b><br/>'Sending Messages' + Abort Button]
+    
+    %% First User Intervention
+    ShowAlert --> UserAbort{User Touches Abort?}
+    
+    UserAbort -- Yes --> ResetStart[Reset to Monitoring State]
+    ResetStart --> Start
+    
+    UserAbort -- No / Timeout --> SendSMS[<b>SEND SMS</b><br/>To 5 Trusted Contacts]
+    
+    %% Contact & Loud Alert Phase
+    SendSMS --> WaitState[<b>START 40-MIN TIMER</b><br/>Loud Persistent Alert on Phone]
+    
+    WaitState --> ResponseCheck{Response Received?}
+    
+    %% Second Intervention (Contact or User)
+    ResponseCheck -- Yes <br/> (Via SMS or App) --> ContactReset[Reset to Monitoring State]
+    ContactReset --> Start
+    
+    ResponseCheck -- No / 40 Mins Passed --> EmergencyCall[<b>TRIGGER EMERGENCY CALL</b><br/>Auto-dial 112]
+    
+    %% Final State
+    EmergencyCall --> End([Emergency Services Contacted])
+
+    %% Styling
+    style Start fill:#f9f,stroke:#333,stroke-width:2px
+    style EmergencyCall fill:#ff4d4d,stroke:#333,stroke-width:2px,color:#fff
+    style ShowAlert fill:#fff4dd,stroke:#d4a017
+    style WaitState fill:#fff4dd,stroke:#d4a017
+```
+
 ---
 
 ## 2) High-Level Architecture
